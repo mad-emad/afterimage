@@ -18,6 +18,16 @@ That installs what is missing, starts Afterimage and opens the page. Choose **Wh
 
 ![The first screen: a code to scan with your phone](.github/link.webp)
 
+## Terminal only
+
+Run `npm start -- --cli` from this checkout. This starts no browser or HTTP server. The first time, choose a private folder and scan the terminal QR code from **Linked devices** on your phone. Use `--business` for WhatsApp Business. Run the same command again to reconnect. Stop with Ctrl+C.
+
+When installed as an npm package, `viewalways` is shorthand for `wa-afterimage --cli`. Use `viewalways --dir "D:\Private Media"` to choose a different folder for future files. Run `viewalways --help` for options.
+
+Each chat has a folder with a short ID so two people with the same name stay separate. Inside it, **Photos**, **Videos** and **Voice notes** contain files named by UTC message time and ID. The CLI skips profile pictures and sending copies to your own chat.
+
+The CLI has its own linked session in `~/.afterimage/cli` (or `AFTERIMAGE_DIR/cli`). Keep that folder private. The media folder contains ordinary, unencrypted files. Only save content with permission. Link once in an interactive terminal before running unattended. QR codes are never printed to redirected output. To unlink, remove this device from **Linked devices** on your phone.
+
 ## What it saves
 
 - **Messages that arrive while it runs** are saved at once. You do not have to reply or open anything.

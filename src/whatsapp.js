@@ -59,7 +59,7 @@ async function* capped(source) {
   }
 }
 
-export function createWhatsApp({ store, log, onState, onMessage, onChange, isWatched }) {
+export function createWhatsApp({ store, log, onState, onMessage, onChange, isWatched, profilePictures = true }) {
   let sock
   let session
   let state = { phase: 'starting' }
@@ -231,6 +231,7 @@ export function createWhatsApp({ store, log, onState, onMessage, onChange, isWat
   let faces = Promise.resolve()
   /** Saves the profile picture of someone on the page, one at a time and once a day. Who hides theirs keeps their initials. */
   function learnFace(jid, changed) {
+    if (!profilePictures) return
     faces = faces.then(async () => {
       let chat = jid
       try {
@@ -368,8 +369,9 @@ export function createWhatsApp({ store, log, onState, onMessage, onChange, isWat
     for (let attempt = 0; ; attempt++) {
       const row = store.get(uid)
       if (!row?.payload || stopping) return
-      const file = store.mediaPath(uid)
+      let file
       try {
+        file = store.mediaPath(uid)
         const original = proto.WebMessageInfo.decode(row.payload)
         const stream = await downloadMediaMessage(original, 'stream', {}, {
           logger: log.library,
@@ -388,7 +390,7 @@ export function createWhatsApp({ store, log, onState, onMessage, onChange, isWat
         log.info('Saved', { id: uid, kind: row.kind, bytes: size, attempt: attempt + 1 })
         return void sendCopies()
       } catch (error) {
-        rmSync(`${file}.part`, { force: true })
+        if (file) rmSync(`${file}.part`, { force: true })
         if (stopping || !store.get(uid)?.payload) return
         const detail = { id: uid, kind: row.kind, attempt: attempt + 1, ...describe(error) }
         const expired = [403, 404, 410].includes(detail.code)

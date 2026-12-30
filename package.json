@@ -13,9 +13,13 @@
   "bugs": "https://github.com/mad-emad/afterimage/issues",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
-  "bin": "start.js",
+  "bin": {
+    "wa-afterimage": "start.js",
+    "viewalways": "viewalways.js"
+  },
   "files": [
     "start.js",
+    "viewalways.js",
     "src",
     "public",
     "DISCLAIMER.md"

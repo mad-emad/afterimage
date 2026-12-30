@@ -26,4 +26,14 @@ if (!/[\\/]node_modules[\\/]/.test(root) && !Object.entries(readJson('package.js
   }
 }
 
-await import('./src/app.js')
+if (process.argv.length === 2) {
+  await import('./src/app.js')
+} else {
+  try {
+    const { run } = await import('./src/cli.js')
+    await run(process.argv.slice(2))
+  } catch (error) {
+    console.error(error.message)
+    process.exitCode = 1
+  }
+}
