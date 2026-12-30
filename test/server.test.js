@@ -82,6 +82,15 @@ test('serves media in ranges, so videos can seek', async () => {
   assert.equal((await ask('/media/nope')).status, 404)
 })
 
+test('HEAD returns full media headers without a body, even with a range', async () => {
+  const head = await ask('/media/abc', { method: 'HEAD', headers: { range: 'bytes=2-4' } })
+  assert.equal(head.status, 200)
+  assert.equal(head.headers['content-type'], 'video/mp4')
+  assert.equal(head.headers['content-length'], '10')
+  assert.equal(head.headers['content-range'], undefined)
+  assert.equal(head.text, '')
+})
+
 test('names the page once per connection, so that later snapshots do not reload it', async () => {
   let text = ''
   const page = request(`${server.url}/api/live`, res => res.on('data', chunk => { text += chunk }))

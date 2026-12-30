@@ -36,7 +36,7 @@ async function sendMedia(req, res, { file, type, keep }) {
   const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '')
   let start = 0
   let end = size - 1
-  if (range && (range[1] || range[2])) {
+  if (req.method === 'GET' && range && (range[1] || range[2])) {
     start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]))
     if (range[1] && range[2]) end = Math.min(end, Number(range[2]))
     if (start > end) return res.writeHead(416, { 'Content-Range': `bytes */${size}` }).end()
@@ -47,6 +47,7 @@ async function sendMedia(req, res, { file, type, keep }) {
   res.setHeader('Cache-Control', keep ? 'private, max-age=31536000' : 'no-store')
   res.setHeader('Content-Type', type)
   res.setHeader('Content-Length', end - start + 1)
+  if (req.method === 'HEAD') return res.end()
   createReadStream(file, { start, end }).on('error', () => res.destroy()).pipe(res)
 }
 
